@@ -1,0 +1,9 @@
+build/
+bin/
+*.o
+*.a
+*.so
+*.log
+.DS_Store
+.idea/
+.vscode/

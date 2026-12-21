@@ -1,0 +1,5 @@
+if(EXISTS "/home/blingbling/projects/time-wheel-scheduler/build-asan/time_wheel_tests[1]_tests.cmake")
+  include("/home/blingbling/projects/time-wheel-scheduler/build-asan/time_wheel_tests[1]_tests.cmake")
+else()
+  add_test(time_wheel_tests_NOT_BUILT time_wheel_tests_NOT_BUILT)
+endif()

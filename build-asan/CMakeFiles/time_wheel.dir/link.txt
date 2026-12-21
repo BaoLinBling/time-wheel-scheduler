@@ -1,2 +1,0 @@
-/usr/bin/ar qc libtime_wheel.a CMakeFiles/time_wheel.dir/src/scheduler/scheduler.cpp.o CMakeFiles/time_wheel.dir/src/time_wheel/time_wheel.cpp.o CMakeFiles/time_wheel.dir/src/logging/logger.cpp.o
-/usr/bin/ranlib libtime_wheel.a

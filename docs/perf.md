@@ -6,7 +6,7 @@
 
 | 项目 | 配置 |
 |---|---|
-| 操作系统环境 | WSL |
+| 运行环境 | WSL |
 | 编译器 | GCC 13.3.0 |
 | 语言标准 | C++17 |
 | Release 构建 | `CMAKE_BUILD_TYPE=Release` |
@@ -14,18 +14,9 @@
 | 构建系统 | CMake |
 | 线程库 | CMake Threads |
 | 单元测试 | GoogleTest |
-| Benchmark 任务数 | 100,000 |
-| Benchmark Producer 数 | 8 |
+| Benchmark 默认 | 100,000 任务，8 个 Producer |
 
-原始测试记录未包含以下环境信息：
-
-- WSL 发行版及版本
-- Windows 主机型号
-- CPU 型号及核心数量
-- 内存容量
-- Linux 内核版本
-- 完整编译器参数
-- 测试期间后台负载
+未采集：WSL 发行版、主机硬件、CPU、内存、内核版本、完整编译参数、测试期间后台负载。
 
 ## 2. 构建配置
 
@@ -100,7 +91,7 @@ ctest --test-dir build-asan --output-on-failure
 | Release | 15/15 Passed | 1.08 sec |
 | ASan + UBSan | 15/15 Passed | 1.70 sec |
 
-ASan + UBSan 本轮测试输出未见 Sanitizer 报告。
+本轮 ASan + UBSan 无内存、未定义行为报告。
 
 ### 4.2 测试用例
 
@@ -258,8 +249,7 @@ executed=182 pending=0 cancelled=99818 drift_avg_ms=36 drift_max_ms=40 drift_p50
 submit_ops_per_sec = submitted / elapsed_seconds
 ```
 
-输出值为整数。
-该值为整个 benchmark 周期平均吞吐，不是稳态实时吞吐。
+输出取整数，为测试周期平均吞吐，非稳态实时吞吐。
 
 ### 7.2 调度漂移
 
@@ -342,6 +332,7 @@ callback_max_us = max(callback_duration_us)
 | queue_full | count |
 | dropped | task |
 | blocked | count |
+
 
 ## 9. 测试范围限制
 

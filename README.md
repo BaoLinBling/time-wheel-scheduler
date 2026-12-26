@@ -186,3 +186,6 @@ ctest --test-dir build-asan --output-on-failure
 - [docs/design.md](docs/design.md)：架构规约、模块职责、状态规则、线程与内存模型。
 - [docs/perf.md](docs/perf.md)：测试环境、测试结果、Benchmark 原始输出和统计口径。
 
+## License
+
+MIT

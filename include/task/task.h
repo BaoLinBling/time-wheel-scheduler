@@ -5,6 +5,7 @@
 #include <functional>
 #include <memory>
 #include <utility>
+
 enum class TaskStatus : uint8_t { pending, running, cancelled };
 using TaskCallback = std::function<void()>;
 class Task {

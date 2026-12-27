@@ -2,6 +2,7 @@
 #include "common/time_util.h"
 #include <limits>
 #include <stdexcept>
+
 HierarchicalTimeWheel::HierarchicalTimeWheel(const TimeWheelConfig& config)
     : config_(config), current_tick_(0), epoch_ms_(GetSteadyMs()) {
     if (config_.tick_ms == 0 || config_.wheel_sizes.empty()) throw std::invalid_argument("invalid time wheel configuration");

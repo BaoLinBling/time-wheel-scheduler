@@ -3,6 +3,7 @@
 #include <functional>
 #include <mutex>
 #include <string>
+
 class Logger {
 public:
     using Sink = std::function<void(const std::string&)>;

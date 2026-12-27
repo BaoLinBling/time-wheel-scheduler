@@ -1,5 +1,6 @@
 #include "logging/logger.h"
 #include <iostream>
+
 Logger& Logger::instance() { static Logger logger; return logger; }
 void Logger::set_sink(Sink sink) { std::lock_guard<std::mutex> lock(mutex_); sink_ = std::move(sink); }
 void Logger::write(const char* level, const std::string& message) {

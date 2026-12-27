@@ -10,6 +10,7 @@
 #if defined(__linux__)
 #include <pthread.h>
 #endif
+
 namespace {
 std::atomic<uint64_t> g_task_id{1};
 void update_max(std::atomic<uint64_t>& target, uint64_t value) {

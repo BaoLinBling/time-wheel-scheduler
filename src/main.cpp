@@ -1,6 +1,7 @@
 #include <iostream>
 #include "scheduler/scheduler.h"
 #include "logging/logger.h"
+
 int main() {
     Logger::instance().info("C++17 hierarchical time wheel scheduler started");
     Scheduler scheduler; scheduler.start();

@@ -6,6 +6,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+
 static void print_metrics(const SchedulerMetrics& m) {
     std::cout << "executed=" << m.executed_tasks << " pending=" << m.pending_tasks << " cancelled=" << m.cancelled_tasks
               << " drift_avg_ms=" << m.scheduling_drift_avg_ms << " drift_max_ms=" << m.scheduling_drift_max_ms

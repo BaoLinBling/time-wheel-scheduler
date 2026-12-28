@@ -5,17 +5,19 @@
 
 | 项目 | 配置 |
 |---|---|
-| 运行环境 | WSL |
+| 运行环境 | WSL2，Ubuntu 24.04.4 LTS，内核 6.6.87.2-microsoft-standard-WSL2 |
+| 主机 CPU | AMD Ryzen 7 5800H，8 核 16 线程 |
+| WSL 内存 | 7.5Gi，Swap 2.0Gi |
 | 编译器 | GCC 13.3.0 |
 | 语言标准 | C++17 |
 | Release 构建 | `CMAKE_BUILD_TYPE=Release` |
-| Sanitizer 构建 | Debug |
+| Sanitizer 构建 | `CMAKE_BUILD_TYPE=Debug` |
 | 构建系统 | CMake |
 | 线程库 | CMake Threads |
 | 单元测试 | GoogleTest |
 | Benchmark 默认 | 100,000 任务，8 个 Producer |
+| 主机型号 | ASUS TUF Gaming A15 FA506QE |
 
-未采集：WSL 发行版、主机硬件、CPU、内存、内核版本、完整编译参数、测试期间后台负载。
 
 ## 2. 构建配置
 
@@ -240,9 +242,19 @@ executed=182 pending=0 cancelled=99818 drift_avg_ms=36 drift_max_ms=40 drift_p50
 | dropped | 0 | 0 | 99818 |
 | blocked | 0 | 0 | 0 |
 
-## 7. 指标计算公式
+## 7. 系统资源采样汇总
 
-### 7.1 提交速率
+采样方式：vmstat + ps，采样间隔 1s，为快照值，不一定捕获瞬时尖峰。
+
+| 场景 | 进程 CPU 最高 | 进程 RSS 最高 | 上下文切换峰值 |
+|---|---|---|---|
+| --cancel | 226% | 64436 KB | 281552 /s |
+| --drift | 180% | 94848 KB | 172877 /s |
+| --queue-full | 152% | 67456 KB | 143533 /s |
+
+## 8. 指标计算公式
+
+### 8.1 提交速率
 
 ```text
 submit_ops_per_sec = submitted / elapsed_seconds
@@ -250,7 +262,7 @@ submit_ops_per_sec = submitted / elapsed_seconds
 
 输出取整数，为测试周期平均吞吐，非稳态实时吞吐。
 
-### 7.2 调度漂移
+### 8.2 调度漂移
 
 ```text
 drift_ms = max(actual_start_time - scheduled_exec_time, 0)
@@ -258,33 +270,33 @@ drift_ms = max(actual_start_time - scheduled_exec_time, 0)
 
 单位：毫秒。
 
-### 7.3 平均调度漂移
+### 8.3 平均调度漂移
 
 ```text
 drift_avg_ms = drift_total_ms / drift_sample_count
 ```
 
-### 7.4 最大调度漂移
+### 8.4 最大调度漂移
 
 ```text
 drift_max_ms = max(drift_samples)
 ```
 
-### 7.5 回调平均耗时
+### 8.5 回调平均耗时
 
 ```text
 callback_avg_us = callback_duration_total_us / callback_count
 ```
 
-### 7.6 回调最大耗时
+### 8.6 回调最大耗时
 
 ```text
 callback_max_us = max(callback_duration_us)
 ```
 
-## 8. 统计口径
+## 9. 统计口径
 
-### 8.1 调度漂移分位数
+### 9.1 调度漂移分位数
 
 `collect_drift_samples=true`：
 
@@ -307,7 +319,7 @@ callback_max_us = max(callback_duration_us)
 
 直方图分位数为桶估算值，样本稀疏、极端负载场景下可能高估分位数，属于统计实现特性，不是调度缺陷。Queue Full 模式中 P50/P90/P95/P99 均为 63 ms，drift_max_ms 为 40 ms，两者统计口径不同。
 
-### 8.2 计数指标
+### 9.2 计数指标
 
 - `submitted`：提交任务数。
 - `completed`：Benchmark 输出的完成数。
@@ -319,7 +331,7 @@ callback_max_us = max(callback_duration_us)
 - `dropped`：丢弃任务数。
 - `blocked`：阻塞入队计数。
 
-### 8.3 单位
+### 9.3 单位
 
 | 指标 | 单位 |
 |---|---|
@@ -333,24 +345,12 @@ callback_max_us = max(callback_duration_us)
 | blocked | count |
 
 
-## 9. 测试范围限制
-
-- 测试环境为 WSL。
-- 未记录 WSL 发行版及版本。
-- 未记录 Windows 主机型号、CPU 型号、核心数量及内存容量。
-- 未记录 Linux 内核版本。
-- 未记录完整编译参数。
-- 未记录测试期间后台负载。
-- Benchmark 每种模式提供一组记录。
-- 未提供多轮测试统计、置信区间。
-- 未记录 CPU 利用率。
-- 未记录上下文切换次数。
-- 未记录内存峰值。
-- 未记录锁等待时间。
-- 未提供性能 Profile。
-- 未提供裸机 Linux 对照数据。
-- 未提供生产集群数据。
-- DROP_OLD 和 BLOCK 没有独立 Benchmark 数据。
+## 10. 测试范围限制
+- 测试期间后台负载未隔离；通过 vmstat + ps 以 1s 间隔采样获取系统 CPU、上下文切换、进程 CPU、RSS 快照，属于粗粒度采样，不一定捕获瞬时尖峰。
+- Benchmark 每种模式仅一组记录，无多轮测试统计、置信区间。
+- 未采集锁等待时间；WSL 内核缺少对应 perf 工具包，未提供性能 Profile。
+- 无裸机 Linux、生产集群对照数据。
+- DROP_OLD、BLOCK 策略无独立 Benchmark 数据。
 - 本轮 Drift 模式使用轻量原子计数回调。
 - 本轮 Queue Full 模式使用单 Worker、容量 16、DROP_NEW 配置。
 
